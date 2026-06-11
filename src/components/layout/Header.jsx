@@ -1,14 +1,19 @@
-import { View, Text, StyleSheet } from "react-native"
+import { View, Text, StyleSheet,Pressable } from "react-native"
 import { colors } from "../../styles/colors"
 import InsertarCategoria from "../categorias/InsertarCategoria"
 
-export default function Header({setCategorias}) {
+export default function Header({setCategorias,modoEdicion,onCambiarModo}) {
   return (
     <View style={styles.header}>
       <Text style={styles.titulo}>CAMPER CAFE</Text>
       <Text style={styles.subtitulo}>Est. 2020</Text>
-
-      <InsertarCategoria setCategorias={setCategorias} />
+        <Pressable style={styles.boton} onPress={onCambiarModo}>
+          <Text style={styles.textoBoton}>
+            {modoEdicion ? "Ver carta" : "Modificar"}
+          </Text>
+        </Pressable>
+       
+      {modoEdicion && <InsertarCategoria setCategorias={setCategorias} />}
     </View>
   )
 }
@@ -30,5 +35,17 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
     marginTop: 4,
     color: colors.texto,
+  },
+  boton: {
+    alignSelf: "flex-end",
+    marginTop: 12,
+    backgroundColor: colors.primary,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+  },
+  textoBoton: {
+    color: "#000000",
+    fontWeight: "700",
   },
 })

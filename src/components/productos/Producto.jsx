@@ -1,120 +1,119 @@
 import { useState } from "react"
-import { View, TextInput, Pressable, Text, StyleSheet } from "react-native"
-import { modificarProducto } from "../../services/productosService"
-import { globalStyles } from "../../styles/globalStyles"
+import { View, Text, Pressable, StyleSheet } from "react-native"
+import { Feather } from "@expo/vector-icons"
+import { colors } from "../../styles/colors"
+import { eliminarProducto } from "../../services/productosService"
+import ModificarProducto from "./ModificarProducto"
 
 const obtenerIdProducto = (producto) =>
-  producto.id ?? producto.id_producto ?? producto.producto_id ?? producto.idProduct
+  producto.id ??
+  producto.id_producto ??
+  producto.producto_id ??
+  producto.idProduct
 
-export default function ModificarProducto({
-  producto,
-  setProductos,
-  onProductoModificado,
-  onCancelar,
-}) {
+export default function Producto({ producto, setProductos, modoEdicion }) {
+  const [mostrarModificarProducto, setMostrarModificarProducto] =
+    useState(false)
+
+  const [eliminandoProducto, setEliminandoProducto] = useState(false)
+
   const idProducto = obtenerIdProducto(producto)
   const nombreProducto = producto.nombre ?? producto.name ?? ""
   const precioProducto = producto.precio ?? producto.price ?? ""
 
-  const [nombreProductoModificado, setNombreProductoModificado] =
-    useState(nombreProducto)
-
-  const [precioProductoModificado, setPrecioProductoModificado] = useState(
-    String(precioProducto)
-  )
-
-  const [guardando, setGuardando] = useState(false)
-
-  async function guardarCambios() {
-    const nombre = nombreProductoModificado.trim()
-    const precio = parseFloat(String(precioProductoModificado).replace(",", "."))
-
-    if (!nombre || isNaN(precio) || precio <= 0 || guardando) return
+  async function borrarProducto() {
+    if (!idProducto || eliminandoProducto) return
 
     try {
-      setGuardando(true)
+      setEliminandoProducto(true)
 
-      const datosProducto = await modificarProducto(idProducto, {
-        nombre,
-        precio,
-        orden: producto.orden,
-      })
+      await eliminarProducto(idProducto)
 
       setProductos((productosActuales) =>
-        productosActuales.map((prod) =>
-          obtenerIdProducto(prod) === idProducto
-            ? {
-                ...prod,
-                id:
-                  datosProducto.id ??
-                  datosProducto.id_producto ??
-                  datosProducto.producto_id ??
-                  datosProducto.idProduct ??
-                  idProducto,
-                nombre: datosProducto.nombre ?? datosProducto.name ?? nombre,
-                precio: datosProducto.precio ?? datosProducto.price ?? precio,
-                orden: datosProducto.orden ?? prod.orden,
-              }
-            : prod
+        productosActuales.filter(
+          (prod) => obtenerIdProducto(prod) !== idProducto
         )
       )
-
-      if (onProductoModificado) {
-        onProductoModificado()
-      }
     } catch (error) {
-      console.log("Error al modificar producto:", error)
+      console.log("Error al eliminar producto:", error)
     } finally {
-      setGuardando(false)
+      setEliminandoProducto(false)
     }
   }
 
   return (
-    <View style={styles.formulario}>
-      <TextInput
-        style={globalStyles.input}
-        value={nombreProductoModificado}
-        onChangeText={setNombreProductoModificado}
-        placeholder="Nombre del producto"
-        placeholderTextColor="#777"
-      />
+    <View style={styles.producto}>
+      <View style={styles.filaProducto}>
+        <Text style={styles.nombreProducto}>{nombreProducto}</Text>
 
-      <TextInput
-        style={globalStyles.input}
-        value={precioProductoModificado}
-        onChangeText={setPrecioProductoModificado}
-        placeholder="Precio"
-        placeholderTextColor="#777"
-        keyboardType="decimal-pad"
-      />
+        <Text style={styles.precioProducto}>
+          {Number(precioProducto).toFixed(2)} €
+        </Text>
 
-      <View style={styles.botones}>
-        <Pressable
-          style={globalStyles.boton}
-          onPress={guardarCambios}
-          disabled={guardando}
-        >
-          <Text style={globalStyles.textoBoton}>
-            {guardando ? "Guardando..." : "Guardar"}
-          </Text>
-        </Pressable>
+        {modoEdicion && (
+          <View style={styles.acciones}>
+            <Pressable
+              style={styles.botonIcono}
+              onPress={() =>
+                setMostrarModificarProducto(!mostrarModificarProducto)
+              }
+            >
+              <Feather name="edit-2" size={18} color={colors.texto} />
+            </Pressable>
 
-        <Pressable style={globalStyles.boton} onPress={onCancelar}>
-          <Text style={globalStyles.textoBoton}>Cancelar</Text>
-        </Pressable>
+            <Pressable
+              style={styles.botonIcono}
+              onPress={borrarProducto}
+              disabled={eliminandoProducto}
+            >
+              <Feather name="trash-2" size={18} color={colors.texto} />
+            </Pressable>
+          </View>
+        )}
       </View>
+
+      {modoEdicion && mostrarModificarProducto && (
+        <ModificarProducto
+          producto={producto}
+          setProductos={setProductos}
+          onProductoModificado={() => setMostrarModificarProducto(false)}
+          onCancelar={() => setMostrarModificarProducto(false)}
+        />
+      )}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  formulario: {
+  producto: {
     marginTop: 8,
+  },
+
+  filaProducto: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
   },
 
-  botones: {
+  nombreProducto: {
+    flex: 1,
+    fontSize: 16,
+    color: colors.texto,
+  },
+
+  precioProducto: {
+    fontSize: 16,
+    color: colors.texto,
+    fontWeight: "600",
+  },
+
+  acciones: {
     flexDirection: "row",
-    gap: 8,
+    gap: 6,
+  },
+
+  botonIcono: {
+    padding: 6,
   },
 })

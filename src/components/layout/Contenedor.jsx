@@ -3,16 +3,24 @@ import { colors } from "../../styles/colors"
 import Header from "./Header"
 import Spacer from "./Spacer"
 import Footer from "./Footer"
-import Body from "../categorias/Body"
+import Body from "./Body"
+import { useState } from "react"
 
 export default function Contenedor({categorias, setCategorias}) {
+  const [modoEdicion, setModoEdicion] = useState(false) 
+
   return (
     <View style={styles.contenedor}>
-      <Header setCategorias={setCategorias}/>
-
+      <Header 
+        modoEdicion={modoEdicion}
+        onCambiarModo={()=>setModoEdicion(!modoEdicion)}
+        setCategorias={setCategorias}/>
       <Spacer />
 
-      <Body categorias={categorias} setCategorias={setCategorias} />
+      <Body 
+        categorias={categorias} 
+        setCategorias={setCategorias}
+        modoEdicion= {modoEdicion} />
 
       <Spacer />
 

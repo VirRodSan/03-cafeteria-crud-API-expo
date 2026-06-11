@@ -1,5 +1,5 @@
 import { View, StyleSheet } from "react-native"
-import Categorias from "./Categorias"
+import Categorias from "../categorias/Categorias"
 
 const obtenerIdCategoria = (categoria) =>
   categoria.id ??
@@ -7,8 +7,9 @@ const obtenerIdCategoria = (categoria) =>
   categoria.categoria_id ??
   categoria.idCategoria
 
-export default function Body({ categorias, setCategorias }) {
+export default function Body({ categorias, setCategorias, modoEdicion }) {
   return (
+    
     <View style={styles.body}>
       {categorias.map((categoria, index) => {
         const idCategoria = obtenerIdCategoria(categoria)
@@ -20,7 +21,9 @@ export default function Body({ categorias, setCategorias }) {
             nameCategoria={categoria.nombre ?? categoria.nameCategoria}
             ordenCategoria={categoria.orden}
             setCategorias={setCategorias}
+            modoEdicion={modoEdicion}
           />
+          
         )
       })}
     </View>

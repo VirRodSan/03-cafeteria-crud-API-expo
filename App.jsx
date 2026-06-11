@@ -10,6 +10,7 @@ export default function App() {
   const [categorias, setCategorias] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
+  
 
   useEffect(() => {
     async function cargarCategorias() {

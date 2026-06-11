@@ -13,6 +13,7 @@ export default function Categorias({
   nameCategoria,
   ordenCategoria,
   setCategorias,
+  modoEdicion
 }) {
   const [productos, setProductos] = useState([])
   const [cargandoProductos, setCargandoProductos] = useState(true)
@@ -71,37 +72,38 @@ export default function Categorias({
     <View style={styles.categoria}>
       <View style={styles.cabeceraCategoria}>
         <Text style={styles.tituloCategoria}>{nameCategoria}</Text>
+        {modoEdicion && (
+          <View style={styles.acciones}>
+            <Pressable
+              style={styles.botonIcono}
+              onPress={borrarCategoria}
+              disabled={eliminandoCategoria}
+            >
+              <Feather name="trash-2" size={20} color={colors.texto} />
+            </Pressable>
 
-        <View style={styles.acciones}>
-          <Pressable
-            style={styles.botonIcono}
-            onPress={borrarCategoria}
-            disabled={eliminandoCategoria}
-          >
-            <Feather name="trash-2" size={20} color={colors.texto} />
-          </Pressable>
+            <Pressable
+              style={styles.botonIcono}
+              onPress={() =>
+                setMostrarModificarCategoria(!mostrarModificarCategoria)
+              }
+            >
+              <Feather name="edit-2" size={20} color={colors.texto} />
+            </Pressable>
 
-          <Pressable
-            style={styles.botonIcono}
-            onPress={() =>
-              setMostrarModificarCategoria(!mostrarModificarCategoria)
-            }
-          >
-            <Feather name="edit-2" size={20} color={colors.texto} />
-          </Pressable>
-
-          <Pressable
-            style={styles.botonIcono}
-            onPress={() =>
-              setMostrarInsertarProducto(!mostrarInsertarProducto)
-            }
-          >
-            <Feather name="plus" size={20} color={colors.texto} />
-          </Pressable>
-        </View>
+            <Pressable
+              style={styles.botonIcono}
+              onPress={() =>
+                setMostrarInsertarProducto(!mostrarInsertarProducto)
+              }
+            >
+              <Feather name="plus" size={20} color={colors.texto} />
+            </Pressable>
+          </View>
+        )}
       </View>
 
-      {mostrarModificarCategoria && (
+      {modoEdicion && mostrarModificarCategoria && (
         <ModificarCategoria
           categoria={categoriaActual}
           setCategorias={setCategorias}
@@ -110,7 +112,7 @@ export default function Categorias({
         />
       )}
 
-      {mostrarInsertarProducto && (
+      {modoEdicion && mostrarInsertarProducto && (
         <InsertarProducto
           idCategoria={idCategoria}
           ordenProducto={productos.length + 1}
@@ -140,6 +142,7 @@ export default function Categorias({
             }
             producto={producto}
             setProductos={setProductos}
+            modoEdicion={modoEdicion}
           />
         ))}
     </View>

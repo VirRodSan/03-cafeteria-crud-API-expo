@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { SafeAreaView, StyleSheet, Text } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import {SafeAreaView,SafeAreaProvider} from "react-native-safe-area-context"
 import { colors } from "./src/styles/colors"
 import { globalStyles } from "./src/styles/globalStyles"
 import { API_CATEGORIAS, USUARIO_ID } from "./src/constants/api"
@@ -35,15 +36,17 @@ export default function App() {
   }, [])
 
   return (
-    <SafeAreaView style={styles.fondo}>
-      {cargando && <Text style={globalStyles.mensaje}>Cargando carta...</Text>}
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.fondo}>
+        {cargando && <Text style={globalStyles.mensaje}>Cargando carta...</Text>}
 
-      {error && <Text style={globalStyles.error}>{error}</Text>}
+        {error && <Text style={globalStyles.error}>{error}</Text>}
 
-      {!cargando && !error && (
-        <Contenedor categorias={categorias} setCategorias={setCategorias} />
-      )}
-    </SafeAreaView>
+        {!cargando && !error && (
+          <Contenedor categorias={categorias} setCategorias={setCategorias} />
+        )}
+      </SafeAreaView>
+    </SafeAreaProvider>
   )
 }
 

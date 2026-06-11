@@ -8,6 +8,7 @@ import Spacer from "./Spacer"
 import Footer from "./Footer"
 import Body from "./Body"
 
+// Componente principal de la carta: carga categorias y controla el modo edicion.
 export default function Contenedor() {
   const [categorias, setCategorias] = useState([])
   const [cargando, setCargando] = useState(true)
@@ -15,6 +16,7 @@ export default function Contenedor() {
   const [modoEdicion, setModoEdicion] = useState(false)
 
   useEffect(() => {
+    // Carga inicial de categorias desde la API.
     async function cargarCategorias() {
       try {
         const categoriasApi = await obtenerCategorias()

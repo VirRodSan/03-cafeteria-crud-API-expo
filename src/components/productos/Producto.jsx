@@ -10,6 +10,7 @@ import {
 } from "../../utils/normalizadores"
 import ModificarProducto from "./ModificarProducto"
 
+// Muestra un producto de la carta y, en modo edicion, sus acciones de modificar/eliminar.
 export default function Producto({ producto, setProductos, modoEdicion }) {
   const [mostrarModificarProducto, setMostrarModificarProducto] =
     useState(false)
@@ -20,6 +21,7 @@ export default function Producto({ producto, setProductos, modoEdicion }) {
   const nombreProducto = obtenerNombreProducto(producto)
   const precioProducto = obtenerPrecioProducto(producto)
 
+  // Elimina el producto en la API y lo quita del estado local.
   async function borrarProducto() {
     if (!idProducto || eliminandoProducto) return
 

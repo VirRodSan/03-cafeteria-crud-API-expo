@@ -4,6 +4,7 @@ import { crearProducto } from "../../services/productosService"
 import { USUARIO_ID } from "../../constants/api"
 import { globalStyles } from "../../styles/globalStyles"
 
+// Formulario para crear un producto dentro de una categoria. Solo se muestra en modo edicion.
 export default function InsertarProducto({
   idCategoria,
   ordenProducto,
@@ -16,6 +17,7 @@ export default function InsertarProducto({
   })
   const [guardando, setGuardando] = useState(false)
 
+  // Crea el producto en la API y lo anade al estado local de la categoria.
   async function incluirProducto() {
     const nombre = nuevoProducto.nombre.trim()
     const precio = parseFloat(String(nuevoProducto.precio).replace(",", "."))

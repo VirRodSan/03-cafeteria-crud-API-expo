@@ -4,10 +4,12 @@ import { crearCategoria } from "../../services/categoriasService"
 import { USUARIO_ID } from "../../constants/api"
 import { globalStyles } from "../../styles/globalStyles"
 
+// Formulario para crear una categoria nueva. Solo se muestra en modo edicion.
 export default function InsertarCategoria({ setCategorias }) {
   const [nuevaCategoria, setNuevaCategoria] = useState("")
   const [guardando, setGuardando] = useState(false)
 
+  // Crea la categoria en la API y la anade al estado local.
   async function incluirCategoria() {
     const nombre = nuevaCategoria.trim()
 

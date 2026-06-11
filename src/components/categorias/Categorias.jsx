@@ -2,19 +2,20 @@ import { useEffect, useState } from "react"
 import { View, Text, StyleSheet, Pressable } from "react-native"
 import { Feather } from "@expo/vector-icons"
 import { colors } from "../../styles/colors"
-import {eliminarCategoria} from "../../services/categoriasService"
+import { eliminarCategoria } from "../../services/categoriasService"
 import { obtenerProductosPorCategoria } from "../../services/productosService"
-import {obtenerIdCategoria, obtenerIdProducto} from "../../utils/normalizadores"
+import { obtenerIdCategoria, obtenerIdProducto } from "../../utils/normalizadores"
 import Producto from "../productos/Producto"
 import InsertarProducto from "../productos/InsertarProducto"
 import ModificarCategoria from "./ModificarCategoria"
 
+// Renderiza una categoria concreta, sus productos y sus acciones CRUD en modo edicion.
 export default function Categorias({
   idCategoria,
   nameCategoria,
   ordenCategoria,
   setCategorias,
-  modoEdicion
+  modoEdicion,
 }) {
   const [productos, setProductos] = useState([])
   const [cargandoProductos, setCargandoProductos] = useState(true)
@@ -25,6 +26,7 @@ export default function Categorias({
   const [eliminandoCategoria, setEliminandoCategoria] = useState(false)
 
   useEffect(() => {
+    // Cada categoria carga sus propios productos al montarse o al cambiar su id.
     async function cargarProductos() {
       try {
         const productosApi = await obtenerProductosPorCategoria(idCategoria)
@@ -46,6 +48,7 @@ export default function Categorias({
     orden: ordenCategoria,
   }
 
+  // Elimina la categoria en la API y la quita del estado local.
   async function borrarCategoria() {
     if (!idCategoria || eliminandoCategoria) return
 

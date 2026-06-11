@@ -7,6 +7,7 @@ import {
   obtenerNombreCategoria,
 } from "../../utils/normalizadores"
 
+// Formulario para editar una categoria existente. Solo se muestra en modo edicion.
 export default function ModificarCategoria({
   categoria,
   setCategorias,
@@ -19,6 +20,7 @@ export default function ModificarCategoria({
   )
   const [guardando, setGuardando] = useState(false)
 
+  // Guarda los cambios en la API y actualiza la categoria correspondiente en el estado local.
   async function guardarCambios() {
     const nombre = nombreCategoria.trim()
 

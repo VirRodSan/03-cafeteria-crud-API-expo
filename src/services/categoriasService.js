@@ -1,5 +1,6 @@
 import { API_CATEGORIAS, USUARIO_ID } from "../constants/api"
 
+// Obtiene todas las categorias del usuario configurado.
 export async function obtenerCategorias() {
   const respuesta = await fetch(`${API_CATEGORIAS}?usuario_id=${USUARIO_ID}`)
 
@@ -11,6 +12,7 @@ export async function obtenerCategorias() {
   return Array.isArray(data.data) ? data.data : []
 }
 
+// Crea una categoria nueva en la API.
 export async function crearCategoria(nombre) {
   const respuesta = await fetch(API_CATEGORIAS, {
     method: "POST",
@@ -31,6 +33,7 @@ export async function crearCategoria(nombre) {
   return data.data || {}
 }
 
+// Modifica una categoria existente en la API.
 export async function modificarCategoria(idCategoria, categoria) {
   const respuesta = await fetch(`${API_CATEGORIAS}${idCategoria}`, {
     method: "PUT",
@@ -52,6 +55,7 @@ export async function modificarCategoria(idCategoria, categoria) {
   return data.data || {}
 }
 
+// Elimina una categoria existente en la API.
 export async function eliminarCategoria(idCategoria) {
   const respuesta = await fetch(`${API_CATEGORIAS}${idCategoria}`, {
     method: "DELETE",

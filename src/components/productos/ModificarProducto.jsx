@@ -8,6 +8,7 @@ import {
   obtenerPrecioProducto,
 } from "../../utils/normalizadores"
 
+// Formulario para editar un producto existente. Solo se muestra en modo edicion.
 export default function ModificarProducto({
   producto,
   setProductos,
@@ -27,6 +28,7 @@ export default function ModificarProducto({
 
   const [guardando, setGuardando] = useState(false)
 
+  // Guarda los cambios en la API y actualiza el producto correspondiente en el estado local.
   async function guardarCambios() {
     const nombre = nombreProductoModificado.trim()
     const precio = parseFloat(String(precioProductoModificado).replace(",", "."))

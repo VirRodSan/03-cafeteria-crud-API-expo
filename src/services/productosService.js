@@ -1,5 +1,6 @@
 import { API_PRODUCTOS, USUARIO_ID } from "../constants/api"
 
+// Obtiene los productos asociados a una categoria.
 export async function obtenerProductosPorCategoria(idCategoria) {
   const respuesta = await fetch(
     `${API_PRODUCTOS}${idCategoria}?usuario_id=${USUARIO_ID}`
@@ -13,6 +14,7 @@ export async function obtenerProductosPorCategoria(idCategoria) {
   return Array.isArray(data.data) ? data.data : []
 }
 
+// Crea un producto nuevo dentro de una categoria.
 export async function crearProducto(idCategoria, producto) {
   const respuesta = await fetch(`${API_PRODUCTOS}${idCategoria}`, {
     method: "POST",
@@ -35,6 +37,7 @@ export async function crearProducto(idCategoria, producto) {
   return data.data || {}
 }
 
+// Modifica un producto existente en la API.
 export async function modificarProducto(idProducto, producto) {
   const respuesta = await fetch(`${API_PRODUCTOS}${idProducto}`, {
     method: "PUT",
@@ -57,6 +60,7 @@ export async function modificarProducto(idProducto, producto) {
   return data.data || {}
 }
 
+// Elimina un producto existente en la API.
 export async function eliminarProducto(idProducto) {
   const respuesta = await fetch(`${API_PRODUCTOS}${idProducto}`, {
     method: "DELETE",

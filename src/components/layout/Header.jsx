@@ -1,8 +1,9 @@
-import { View, Text, StyleSheet,Pressable } from "react-native"
+import { View, Text, StyleSheet, Pressable } from "react-native"
 import { colors } from "../../styles/colors"
 import InsertarCategoria from "../categorias/InsertarCategoria"
 
-export default function Header({setCategorias,modoEdicion,onCambiarModo}) {
+// Cabecera de la carta: muestra el titulo y permite alternar entre carta y edicion.
+export default function Header({ setCategorias, modoEdicion, onCambiarModo }) {
   return (
     <View style={styles.header}>
       <Text style={styles.titulo}>CAMPER CAFE</Text>

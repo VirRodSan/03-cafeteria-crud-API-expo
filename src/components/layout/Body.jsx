@@ -5,6 +5,7 @@ import {
   obtenerNombreCategoria,
 } from "../../utils/normalizadores"
 
+// Cuerpo de la carta: recorre las categorias y renderiza cada bloque de productos.
 export default function Body({ categorias, setCategorias, modoEdicion }) {
   return (
     

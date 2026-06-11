@@ -1,11 +1,14 @@
 import { View, Text, StyleSheet } from "react-native"
 import { colors } from "../../styles/colors"
+import InsertarCategoria from "../categorias/InsertarCategoria"
 
-export default function Header() {
+export default function Header({setCategorias}) {
   return (
     <View style={styles.header}>
       <Text style={styles.titulo}>CAMPER CAFE</Text>
       <Text style={styles.subtitulo}>Est. 2020</Text>
+
+      <InsertarCategoria setCategorias={setCategorias} />
     </View>
   )
 }

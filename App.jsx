@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { StyleSheet, Text } from "react-native"
+import { ScrollView, StyleSheet, Text } from "react-native"
 import {SafeAreaView,SafeAreaProvider} from "react-native-safe-area-context"
 import { colors } from "./src/styles/colors"
 import { globalStyles } from "./src/styles/globalStyles"
@@ -38,24 +38,35 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.fondo}>
-        {cargando && <Text style={globalStyles.mensaje}>Cargando carta...</Text>}
+        <ScrollView contentContainerStyle = {styles.contenidoScroll}>
+          {cargando && <Text style={globalStyles.mensaje}>Cargando carta...</Text>}
 
-        {error && <Text style={globalStyles.error}>{error}</Text>}
+          {error && <Text style={globalStyles.error}>{error}</Text>}
 
-        {!cargando && !error && (
+          {!cargando && !error && (
           <Contenedor categorias={categorias} setCategorias={setCategorias} />
-        )}
+          )}
+        </ScrollView>
+        
       </SafeAreaView>
     </SafeAreaProvider>
   )
 }
 
 const styles = StyleSheet.create({
+  provider: {
+    flex: 1,
+  },
+
   fondo: {
     flex: 1,
     backgroundColor: colors.fondo,
-    alignItems: "center",
-    justifyContent: "center",
+  },
+
+  contenidoScroll: {
+    flexGrow: 1,
     padding: 18,
+    alignItems: "center",
+    justifyContent: "flex-start",
   },
 })

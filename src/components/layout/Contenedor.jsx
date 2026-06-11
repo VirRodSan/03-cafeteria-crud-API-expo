@@ -5,27 +5,14 @@ import Spacer from "./Spacer"
 import Footer from "./Footer"
 import Body from "../categorias/Body"
 
-const categoriasPrueba = [
-  {
-    id: 1,
-    nombre: "Coffee",
-    orden: 1,
-  },
-  {
-    id: 2,
-    nombre: "Desserts",
-    orden: 2,
-  },
-]
-
-export default function Contenedor() {
+export default function Contenedor({categorias, setCategorias}) {
   return (
     <View style={styles.contenedor}>
-      <Header />
+      <Header setCategorias={setCategorias}/>
 
       <Spacer />
 
-      <Body categorias={categoriasPrueba} />
+      <Body categorias={categorias} setCategorias={setCategorias} />
 
       <Spacer />
 

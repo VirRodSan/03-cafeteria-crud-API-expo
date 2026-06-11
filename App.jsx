@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react"
 import { ScrollView, StyleSheet, Text } from "react-native"
-import {SafeAreaView,SafeAreaProvider} from "react-native-safe-area-context"
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
 import { colors } from "./src/styles/colors"
 import { globalStyles } from "./src/styles/globalStyles"
-import { API_CATEGORIAS, USUARIO_ID } from "./src/constants/api"
+import { obtenerCategorias } from "./src/services/categoriasService"
 import Contenedor from "./src/components/layout/Contenedor"
 
 export default function App() {
@@ -14,16 +14,8 @@ export default function App() {
   useEffect(() => {
     async function cargarCategorias() {
       try {
-        const respuesta = await fetch(
-          `${API_CATEGORIAS}?usuario_id=${USUARIO_ID}`
-        )
-
-        if (!respuesta.ok) {
-          throw new Error("Error al obtener las categorías")
-        }
-
-        const data = await respuesta.json()
-        setCategorias(Array.isArray(data.data) ? data.data : [])
+        const categoriasApi = await obtenerCategorias()
+        setCategorias(categoriasApi)
       } catch (error) {
         console.log("Error al cargar categorías:", error)
         setError("No se pudieron cargar las categorías")
@@ -36,18 +28,19 @@ export default function App() {
   }, [])
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider style={styles.provider}>
       <SafeAreaView style={styles.fondo}>
-        <ScrollView contentContainerStyle = {styles.contenidoScroll}>
-          {cargando && <Text style={globalStyles.mensaje}>Cargando carta...</Text>}
+        <ScrollView contentContainerStyle={styles.contenidoScroll}>
+          {cargando && (
+            <Text style={globalStyles.mensaje}>Cargando carta...</Text>
+          )}
 
           {error && <Text style={globalStyles.error}>{error}</Text>}
 
           {!cargando && !error && (
-          <Contenedor categorias={categorias} setCategorias={setCategorias} />
+            <Contenedor categorias={categorias} setCategorias={setCategorias} />
           )}
         </ScrollView>
-        
       </SafeAreaView>
     </SafeAreaProvider>
   )

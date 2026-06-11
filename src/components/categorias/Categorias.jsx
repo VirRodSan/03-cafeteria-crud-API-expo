@@ -2,8 +2,10 @@ import { useEffect, useState } from "react"
 import { View, Text, StyleSheet, Pressable } from "react-native"
 import { Feather } from "@expo/vector-icons"
 import { colors } from "../../styles/colors"
-import { API_PRODUCTOS, USUARIO_ID } from "../../constants/api"
+import {eliminarCategoria} from "../../services/categoriasService"
+import { obtenerProductosPorCategoria } from "../../services/productosService"
 import Producto from "../productos/Producto"
+import InsertarProducto from "../productos/InsertarProducto"
 import ModificarCategoria from "./ModificarCategoria"
 
 export default function Categorias({
@@ -17,20 +19,14 @@ export default function Categorias({
   const [errorProductos, setErrorProductos] = useState(null)
   const [mostrarModificarCategoria, setMostrarModificarCategoria] =
     useState(false)
+  const [mostrarInsertarProducto, setMostrarInsertarProducto] = useState(false)
+  const [eliminandoCategoria, setEliminandoCategoria] = useState(false)
 
   useEffect(() => {
     async function cargarProductos() {
       try {
-        const respuesta = await fetch(
-          `${API_PRODUCTOS}${idCategoria}?usuario_id=${USUARIO_ID}`
-        )
-
-        if (!respuesta.ok) {
-          throw new Error("Error al obtener los productos")
-        }
-
-        const data = await respuesta.json()
-        setProductos(Array.isArray(data.data) ? data.data : [])
+        const productosApi = await obtenerProductosPorCategoria(idCategoria)
+        setProductos(productosApi)
       } catch (error) {
         console.log("Error al cargar productos:", error)
         setErrorProductos("No se pudieron cargar los productos")
@@ -48,13 +44,40 @@ export default function Categorias({
     orden: ordenCategoria,
   }
 
+  async function borrarCategoria() {
+    if (!idCategoria || eliminandoCategoria) return
+
+    try {
+      setEliminandoCategoria(true)
+
+      await eliminarCategoria(idCategoria)
+
+      setCategorias((categoriasActuales) =>
+        categoriasActuales.filter((cat) => {
+          const id =
+            cat.id ?? cat.id_categoria ?? cat.categoria_id ?? cat.idCategoria
+
+          return id !== idCategoria
+        })
+      )
+    } catch (error) {
+      console.log("Error al eliminar categoría:", error)
+    } finally {
+      setEliminandoCategoria(false)
+    }
+  }
+
   return (
     <View style={styles.categoria}>
       <View style={styles.cabeceraCategoria}>
         <Text style={styles.tituloCategoria}>{nameCategoria}</Text>
 
         <View style={styles.acciones}>
-          <Pressable style={styles.botonIcono}>
+          <Pressable
+            style={styles.botonIcono}
+            onPress={borrarCategoria}
+            disabled={eliminandoCategoria}
+          >
             <Feather name="trash-2" size={20} color={colors.texto} />
           </Pressable>
 
@@ -66,6 +89,15 @@ export default function Categorias({
           >
             <Feather name="edit-2" size={20} color={colors.texto} />
           </Pressable>
+
+          <Pressable
+            style={styles.botonIcono}
+            onPress={() =>
+              setMostrarInsertarProducto(!mostrarInsertarProducto)
+            }
+          >
+            <Feather name="plus" size={20} color={colors.texto} />
+          </Pressable>
         </View>
       </View>
 
@@ -73,7 +105,17 @@ export default function Categorias({
         <ModificarCategoria
           categoria={categoriaActual}
           setCategorias={setCategorias}
+          onCategoriaModificada={() => setMostrarModificarCategoria(false)}
           onCancelar={() => setMostrarModificarCategoria(false)}
+        />
+      )}
+
+      {mostrarInsertarProducto && (
+        <InsertarProducto
+          idCategoria={idCategoria}
+          ordenProducto={productos.length + 1}
+          setProductos={setProductos}
+          onProductoInsertado={() => setMostrarInsertarProducto(false)}
         />
       )}
 
@@ -89,8 +131,15 @@ export default function Categorias({
         !errorProductos &&
         productos.map((producto, index) => (
           <Producto
-            key={producto.id ?? producto.id_producto ?? index}
+            key={
+              producto.id ??
+              producto.id_producto ??
+              producto.producto_id ??
+              producto.idProduct ??
+              `producto-${index}`
+            }
             producto={producto}
+            setProductos={setProductos}
           />
         ))}
     </View>
@@ -111,7 +160,6 @@ const styles = StyleSheet.create({
   tituloCategoria: {
     fontSize: 22,
     fontWeight: "bold",
-    textAlign: "center",
     color: colors.texto,
     flex: 1,
   },

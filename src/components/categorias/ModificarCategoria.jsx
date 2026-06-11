@@ -1,11 +1,62 @@
 import { useState } from "react"
 import { View, TextInput, Pressable, Text, StyleSheet } from "react-native"
+import { modificarCategoria } from "../../services/categoriasService"
 import { globalStyles } from "../../styles/globalStyles"
 
-export default function ModificarCategoria({ categoria, onCancelar }) {
+export default function ModificarCategoria({
+  categoria,
+  setCategorias,
+  onCategoriaModificada,
+  onCancelar,
+}) {
   const [nombreCategoria, setNombreCategoria] = useState(
     categoria.nombre ?? categoria.nameCategoria ?? ""
   )
+  const [guardando, setGuardando] = useState(false)
+
+  async function guardarCambios() {
+    const nombre = nombreCategoria.trim()
+
+    if (!nombre || guardando) return
+
+    try {
+      setGuardando(true)
+
+      const datosCategoria = await modificarCategoria(categoria.id, {
+        nombre,
+        orden: categoria.orden,
+      })
+
+      setCategorias((categoriasActuales) =>
+        categoriasActuales.map((cat) =>
+          cat.id === categoria.id
+            ? {
+                ...cat,
+                id:
+                  datosCategoria.id ??
+                  datosCategoria.id_categoria ??
+                  datosCategoria.categoria_id ??
+                  datosCategoria.idCategoria ??
+                  categoria.id,
+                nombre:
+                  datosCategoria.nombre ??
+                  datosCategoria.nameCategoria ??
+                  nombre,
+                orden: datosCategoria.orden ?? cat.orden,
+              }
+            : cat
+        )
+      )
+
+      if (onCategoriaModificada) {
+        onCategoriaModificada()
+      }
+    } catch (error) {
+      console.log("Error al modificar categoría:", error)
+    } finally {
+      setGuardando(false)
+    }
+  }
 
   return (
     <View style={styles.formulario}>
@@ -18,8 +69,14 @@ export default function ModificarCategoria({ categoria, onCancelar }) {
       />
 
       <View style={styles.botones}>
-        <Pressable style={globalStyles.boton}>
-          <Text style={globalStyles.textoBoton}>Guardar</Text>
+        <Pressable
+          style={globalStyles.boton}
+          onPress={guardarCambios}
+          disabled={guardando}
+        >
+          <Text style={globalStyles.textoBoton}>
+            {guardando ? "Guardando..." : "Guardar"}
+          </Text>
         </Pressable>
 
         <Pressable style={globalStyles.boton} onPress={onCancelar}>

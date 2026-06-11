@@ -1,30 +1,61 @@
-import { View, StyleSheet } from "react-native"
+import { useEffect, useState } from "react"
+import { View, Text, StyleSheet } from "react-native"
 import { colors } from "../../styles/colors"
+import { globalStyles } from "../../styles/globalStyles"
+import { obtenerCategorias } from "../../services/categoriasService"
 import Header from "./Header"
 import Spacer from "./Spacer"
 import Footer from "./Footer"
 import Body from "./Body"
-import { useState } from "react"
 
-export default function Contenedor({categorias, setCategorias}) {
-  const [modoEdicion, setModoEdicion] = useState(false) 
+export default function Contenedor() {
+  const [categorias, setCategorias] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState(null)
+  const [modoEdicion, setModoEdicion] = useState(false)
+
+  useEffect(() => {
+    async function cargarCategorias() {
+      try {
+        const categoriasApi = await obtenerCategorias()
+        setCategorias(categoriasApi)
+      } catch (error) {
+        console.log("Error al cargar categorías:", error)
+        setError("No se pudieron cargar las categorías")
+      } finally {
+        setCargando(false)
+      }
+    }
+
+    cargarCategorias()
+  }, [])
 
   return (
     <View style={styles.contenedor}>
-      <Header 
-        modoEdicion={modoEdicion}
-        onCambiarModo={()=>setModoEdicion(!modoEdicion)}
-        setCategorias={setCategorias}/>
-      <Spacer />
+      {cargando && <Text style={globalStyles.mensaje}>Cargando carta...</Text>}
 
-      <Body 
-        categorias={categorias} 
-        setCategorias={setCategorias}
-        modoEdicion= {modoEdicion} />
+      {error && <Text style={globalStyles.error}>{error}</Text>}
 
-      <Spacer />
+      {!cargando && !error && (
+        <>
+          <Header
+            modoEdicion={modoEdicion}
+            onCambiarModo={() => setModoEdicion(!modoEdicion)}
+            setCategorias={setCategorias}
+          />
+          <Spacer />
 
-      <Footer />
+          <Body
+            categorias={categorias}
+            setCategorias={setCategorias}
+            modoEdicion={modoEdicion}
+          />
+
+          <Spacer />
+
+          <Footer />
+        </>
+      )}
     </View>
   )
 }

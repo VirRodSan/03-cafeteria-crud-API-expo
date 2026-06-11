@@ -5,6 +5,7 @@ export const colors = {
   texto: "#222222",
   textoClaro: "#ffffff",
   borde: "#999999",
+  primary: "#d6a84f",
   boton: "#333333",
   error: "#b00020",
 }

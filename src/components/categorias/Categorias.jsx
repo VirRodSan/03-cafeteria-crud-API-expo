@@ -1,13 +1,22 @@
 import { useEffect, useState } from "react"
-import { View, Text, StyleSheet } from "react-native"
+import { View, Text, StyleSheet, Pressable } from "react-native"
+import { Feather } from "@expo/vector-icons"
 import { colors } from "../../styles/colors"
 import { API_PRODUCTOS, USUARIO_ID } from "../../constants/api"
 import Producto from "../productos/Producto"
+import ModificarCategoria from "./ModificarCategoria"
 
-export default function Categorias({ idCategoria, nameCategoria }) {
+export default function Categorias({
+  idCategoria,
+  nameCategoria,
+  ordenCategoria,
+  setCategorias,
+}) {
   const [productos, setProductos] = useState([])
   const [cargandoProductos, setCargandoProductos] = useState(true)
   const [errorProductos, setErrorProductos] = useState(null)
+  const [mostrarModificarCategoria, setMostrarModificarCategoria] =
+    useState(false)
 
   useEffect(() => {
     async function cargarProductos() {
@@ -33,9 +42,40 @@ export default function Categorias({ idCategoria, nameCategoria }) {
     cargarProductos()
   }, [idCategoria])
 
+  const categoriaActual = {
+    id: idCategoria,
+    nombre: nameCategoria,
+    orden: ordenCategoria,
+  }
+
   return (
     <View style={styles.categoria}>
-      <Text style={styles.tituloCategoria}>{nameCategoria}</Text>
+      <View style={styles.cabeceraCategoria}>
+        <Text style={styles.tituloCategoria}>{nameCategoria}</Text>
+
+        <View style={styles.acciones}>
+          <Pressable style={styles.botonIcono}>
+            <Feather name="trash-2" size={20} color={colors.texto} />
+          </Pressable>
+
+          <Pressable
+            style={styles.botonIcono}
+            onPress={() =>
+              setMostrarModificarCategoria(!mostrarModificarCategoria)
+            }
+          >
+            <Feather name="edit-2" size={20} color={colors.texto} />
+          </Pressable>
+        </View>
+      </View>
+
+      {mostrarModificarCategoria && (
+        <ModificarCategoria
+          categoria={categoriaActual}
+          setCategorias={setCategorias}
+          onCancelar={() => setMostrarModificarCategoria(false)}
+        />
+      )}
 
       {cargandoProductos && (
         <Text style={styles.mensajeProductos}>Cargando productos...</Text>
@@ -62,12 +102,27 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
+  cabeceraCategoria: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
   tituloCategoria: {
     fontSize: 22,
     fontWeight: "bold",
     textAlign: "center",
     color: colors.texto,
-    marginBottom: 8,
+    flex: 1,
+  },
+
+  acciones: {
+    flexDirection: "row",
+    gap: 8,
+  },
+
+  botonIcono: {
+    padding: 6,
   },
 
   mensajeProductos: {

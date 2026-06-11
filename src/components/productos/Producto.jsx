@@ -3,13 +3,12 @@ import { View, Text, Pressable, StyleSheet } from "react-native"
 import { Feather } from "@expo/vector-icons"
 import { colors } from "../../styles/colors"
 import { eliminarProducto } from "../../services/productosService"
+import {
+  obtenerIdProducto,
+  obtenerNombreProducto,
+  obtenerPrecioProducto,
+} from "../../utils/normalizadores"
 import ModificarProducto from "./ModificarProducto"
-
-const obtenerIdProducto = (producto) =>
-  producto.id ??
-  producto.id_producto ??
-  producto.producto_id ??
-  producto.idProduct
 
 export default function Producto({ producto, setProductos, modoEdicion }) {
   const [mostrarModificarProducto, setMostrarModificarProducto] =
@@ -18,8 +17,8 @@ export default function Producto({ producto, setProductos, modoEdicion }) {
   const [eliminandoProducto, setEliminandoProducto] = useState(false)
 
   const idProducto = obtenerIdProducto(producto)
-  const nombreProducto = producto.nombre ?? producto.name ?? ""
-  const precioProducto = producto.precio ?? producto.price ?? ""
+  const nombreProducto = obtenerNombreProducto(producto)
+  const precioProducto = obtenerPrecioProducto(producto)
 
   async function borrarProducto() {
     if (!idProducto || eliminandoProducto) return

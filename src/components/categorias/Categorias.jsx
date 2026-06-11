@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons"
 import { colors } from "../../styles/colors"
 import {eliminarCategoria} from "../../services/categoriasService"
 import { obtenerProductosPorCategoria } from "../../services/productosService"
+import {obtenerIdCategoria, obtenerIdProducto} from "../../utils/normalizadores"
 import Producto from "../productos/Producto"
 import InsertarProducto from "../productos/InsertarProducto"
 import ModificarCategoria from "./ModificarCategoria"
@@ -54,12 +55,9 @@ export default function Categorias({
       await eliminarCategoria(idCategoria)
 
       setCategorias((categoriasActuales) =>
-        categoriasActuales.filter((cat) => {
-          const id =
-            cat.id ?? cat.id_categoria ?? cat.categoria_id ?? cat.idCategoria
-
-          return id !== idCategoria
-        })
+        categoriasActuales.filter(
+          (cat) => obtenerIdCategoria(cat) !== idCategoria
+        )
       )
     } catch (error) {
       console.log("Error al eliminar categoría:", error)
@@ -133,13 +131,7 @@ export default function Categorias({
         !errorProductos &&
         productos.map((producto, index) => (
           <Producto
-            key={
-              producto.id ??
-              producto.id_producto ??
-              producto.producto_id ??
-              producto.idProduct ??
-              `producto-${index}`
-            }
+            key={obtenerIdProducto(producto) ?? `producto-${index}`}
             producto={producto}
             setProductos={setProductos}
             modoEdicion={modoEdicion}

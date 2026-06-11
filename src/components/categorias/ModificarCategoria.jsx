@@ -2,6 +2,10 @@ import { useState } from "react"
 import { View, TextInput, Pressable, Text, StyleSheet } from "react-native"
 import { modificarCategoria } from "../../services/categoriasService"
 import { globalStyles } from "../../styles/globalStyles"
+import {
+  obtenerIdCategoria,
+  obtenerNombreCategoria,
+} from "../../utils/normalizadores"
 
 export default function ModificarCategoria({
   categoria,
@@ -9,8 +13,9 @@ export default function ModificarCategoria({
   onCategoriaModificada,
   onCancelar,
 }) {
+  const idCategoria = obtenerIdCategoria(categoria)
   const [nombreCategoria, setNombreCategoria] = useState(
-    categoria.nombre ?? categoria.nameCategoria ?? ""
+    obtenerNombreCategoria(categoria)
   )
   const [guardando, setGuardando] = useState(false)
 
@@ -22,26 +27,19 @@ export default function ModificarCategoria({
     try {
       setGuardando(true)
 
-      const datosCategoria = await modificarCategoria(categoria.id, {
+      const datosCategoria = await modificarCategoria(idCategoria, {
         nombre,
         orden: categoria.orden,
       })
 
       setCategorias((categoriasActuales) =>
         categoriasActuales.map((cat) =>
-          cat.id === categoria.id
+          obtenerIdCategoria(cat) === idCategoria
             ? {
                 ...cat,
-                id:
-                  datosCategoria.id ??
-                  datosCategoria.id_categoria ??
-                  datosCategoria.categoria_id ??
-                  datosCategoria.idCategoria ??
-                  categoria.id,
+                id: obtenerIdCategoria(datosCategoria) ?? idCategoria,
                 nombre:
-                  datosCategoria.nombre ??
-                  datosCategoria.nameCategoria ??
-                  nombre,
+                  obtenerNombreCategoria(datosCategoria) || nombre,
                 orden: datosCategoria.orden ?? cat.orden,
               }
             : cat

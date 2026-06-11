@@ -1,11 +1,9 @@
 import { View, StyleSheet } from "react-native"
 import Categorias from "../categorias/Categorias"
-
-const obtenerIdCategoria = (categoria) =>
-  categoria.id ??
-  categoria.id_categoria ??
-  categoria.categoria_id ??
-  categoria.idCategoria
+import {
+  obtenerIdCategoria,
+  obtenerNombreCategoria,
+} from "../../utils/normalizadores"
 
 export default function Body({ categorias, setCategorias, modoEdicion }) {
   return (
@@ -18,7 +16,7 @@ export default function Body({ categorias, setCategorias, modoEdicion }) {
           <Categorias
             key={idCategoria ?? `categoria-${index}`}
             idCategoria={idCategoria}
-            nameCategoria={categoria.nombre ?? categoria.nameCategoria}
+            nameCategoria={obtenerNombreCategoria(categoria)}
             ordenCategoria={categoria.orden}
             setCategorias={setCategorias}
             modoEdicion={modoEdicion}

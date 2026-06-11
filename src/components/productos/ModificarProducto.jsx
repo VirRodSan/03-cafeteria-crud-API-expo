@@ -2,9 +2,11 @@ import { useState } from "react"
 import { View, TextInput, Pressable, Text, StyleSheet } from "react-native"
 import { modificarProducto } from "../../services/productosService"
 import { globalStyles } from "../../styles/globalStyles"
-
-const obtenerIdProducto = (producto) =>
-  producto.id ?? producto.id_producto ?? producto.producto_id ?? producto.idProduct
+import {
+  obtenerIdProducto,
+  obtenerNombreProducto,
+  obtenerPrecioProducto,
+} from "../../utils/normalizadores"
 
 export default function ModificarProducto({
   producto,
@@ -13,8 +15,8 @@ export default function ModificarProducto({
   onCancelar,
 }) {
   const idProducto = obtenerIdProducto(producto)
-  const nombreProducto = producto.nombre ?? producto.name ?? ""
-  const precioProducto = producto.precio ?? producto.price ?? ""
+  const nombreProducto = obtenerNombreProducto(producto)
+  const precioProducto = obtenerPrecioProducto(producto)
 
   const [nombreProductoModificado, setNombreProductoModificado] =
     useState(nombreProducto)
@@ -45,14 +47,9 @@ export default function ModificarProducto({
           obtenerIdProducto(prod) === idProducto
             ? {
                 ...prod,
-                id:
-                  datosProducto.id ??
-                  datosProducto.id_producto ??
-                  datosProducto.producto_id ??
-                  datosProducto.idProduct ??
-                  idProducto,
-                nombre: datosProducto.nombre ?? datosProducto.name ?? nombre,
-                precio: datosProducto.precio ?? datosProducto.price ?? precio,
+                id: obtenerIdProducto(datosProducto) ?? idProducto,
+                nombre: obtenerNombreProducto(datosProducto) || nombre,
+                precio: obtenerPrecioProducto(datosProducto) || precio,
                 orden: datosProducto.orden ?? prod.orden,
               }
             : prod
